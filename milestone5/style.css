@@ -1,0 +1,142 @@
+/* Global Styles */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    background-color: #f4f4f4;
+    color: #333;
+    line-height: 1.6;
+}
+/* Header */
+header {
+    background-color: #241773;
+    color: white;
+    padding: 25px;
+    text-align: center;
+    border-bottom: 5px solid #9e7c0c;
+}
+header h1 {
+    margin: 0;
+}
+header p {
+    margin: 5px 0 0;
+}
+/* Navigation */
+nav {
+    margin-top: 15px;
+}
+.navbar .nav-link {
+    color: white;
+}
+.navbar .nav-link:hover {
+    color: #e5c65c;
+}
+.nav-pills .nav-link {
+    color: #241773;
+}
+.nav-pills .nav-link.active {
+    background-color: #241773;
+    color: white;
+}
+/* Main Content */
+.container {
+    max-width: 1000px;
+}
+.section {
+    background-color: white;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+}
+h2 {
+    color: #241773;
+    border-bottom: 2px solid #9e7c0c;
+    padding-bottom: 5px;
+}
+h3 {
+    color: #241773;
+}
+/* Links */
+a {
+    color: #241773;
+    font-weight: bold;
+}
+a:hover {
+    color: #9e7c0c;
+}
+/* Buttons */
+.btn-primary {
+    background-color: #241773;
+    border-color: #241773;
+    font-weight: bold;
+}
+.btn-primary:hover {
+    background-color: #3b2a8f;
+    border-color: #3b2a8f;
+}
+.btn-primary:disabled {
+    background-color: #aaa;
+    border-color: #aaa;
+}
+.btn-primary.active,
+.btn-primary:active {
+    background-color: #9e7c0c;
+    border-color: #9e7c0c;
+    color: black;
+}
+/* Book Grid */
+.book-grid .book {
+    text-align: center;
+}
+.book-cover {
+    width: 100px;
+    height: auto;
+}
+.book h3 {
+    font-size: 16px;
+}
+.book p {
+    font-size: 14px;
+}
+/* Book List */
+.book-list > .col {
+    width: 100%;
+}
+.book-list .book-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+.book-list .book-cover {
+    width: 80px;
+}
+/* Book Details */
+.book-details img {
+    max-width: 180px;
+    width: 100%;
+    height: auto;
+    border: 2px solid #241773;
+    border-radius: 4px;
+}
+/* Book Collection */
+.collection-cover {
+    width: 60px;
+    height: auto;
+}
+.table th {
+    background-color: #241773;
+    color: white;
+}
+/* Pagination */
+#pageSelection p {
+    color: #241773;
+    font-weight: bold;
+}
+#pageSelection button {
+    margin: 3px;
+}
+/* Footer */
+footer {
+    background-color: #241773;
+    color: white;
+    text-align: center;
+    margin-top: 30px;
+}

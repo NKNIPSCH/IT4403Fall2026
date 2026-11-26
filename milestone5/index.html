@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Milestone 5 - Open Library SPA</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://unpkg.com/mustache@4.2.0/mustache.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="script.js"></script>
+</head>
+<body>
+<header>
+    <h1>Open Library Book Search</h1>
+    <p>IT 4403 - Individual Project Bonus Milestone</p>
+    <nav class="navbar navbar-expand-md navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">Open Library</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#searchSection">Search Books</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#collectionSection">Book Collection</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#detailsSection">Book Details</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+</header>
+<div class="container my-4">
+    <!-- Section Navigation -->
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item">
+            <a class="nav-link active" href="#searchSection" id="searchNav">Search Books</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" href="#collectionSection" id="collectionNav">Book Collection</a>
+        </li>
+    </ul>
+    <section class="section card p-3 p-md-4 mb-4" id="searchSection">
+        <h2>Search for Books</h2>
+        <p>Enter a book title, author, or keyword to search the Open Library database.</p>
+        <div class="row g-2">
+            <div class="col-12 col-md-9">
+                <input type="text" class="form-control" id="searchInput" placeholder="Enter search term" aria-label="Search for books">
+            </div>
+            <div class="col-12 col-md-3">
+                <button class="btn btn-primary w-100" id="searchButton">Search</button>
+            </div>
+        </div>
+        <p id="searchMessage" class="message mt-2" aria-live="polite"></p>
+    </section>
+    <section class="section card p-3 p-md-4 mb-4" id="resultsSection">
+        <h2>Search Results</h2>
+        <div class="view-controls mb-3">
+            <div class="btn-group">
+                <button class="btn btn-primary" id="gridViewButton">Grid View</button>
+                <button class="btn btn-primary" id="listViewButton">List View</button>
+            </div>
+        </div>
+        <div id="results" class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 book-grid">
+            <p>Enter a search term above to find books.</p>
+        </div>
+        <div id="pageSelection" class="mt-3 text-center"></div>
+    </section>
+    <section class="section card p-3 p-md-4 mb-4" id="detailsSection">
+        <h2>Book Information</h2>
+        <div id="bookDetails">
+            <p>Select a book from the search results or collection to view its details.</p>
+        </div>
+    </section>
+    <section class="section card p-3 p-md-4 mb-4" id="collectionSection">
+        <h2>History Book Collection</h2>
+        <p>This collection displays books from the History subject on Open Library.</p>
+        <div id="bookshelf">
+            <p>Loading book collection...</p>
+        </div>
+    </section>
+</div>
+<footer class="text-center p-3">
+    <p class="mb-0">IT 4403 - Advanced Web and Mobile Applications</p>
+</footer>
+<!-- Search Results Template -->
+<script id="bookTemplate" type="x-tmpl-mustache">
+    {{#books}}
+    <div class="col">
+        <div class="book card h-100">
+            <div class="card-body book-content">
+                {{#cover}}
+                <img src="{{cover}}" class="img-fluid book-cover mb-3" alt="Cover of {{title}}">
+                {{/cover}}
+                {{^cover}}
+                <p>No cover available</p>
+                {{/cover}}
+                <div class="book-info">
+                    <h3 class="card-title">{{title}}</h3>
+                    <p class="card-text">{{author}}</p>
+                    <button class="btn btn-primary btn-sm detailsButton" data-key="{{key}}">View Details</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {{/books}}
+</script>
+<!-- Book Details Template -->
+<script id="detailsTemplate" type="x-tmpl-mustache">
+    <div class="book-details card">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-12 col-md-3 text-center">
+                    {{#cover}}
+                    <img src="{{cover}}" class="img-fluid" alt="Cover of {{title}}">
+                    {{/cover}}
+                    {{^cover}}
+                    <p>No cover available</p>
+                    {{/cover}}
+                </div>
+                <div class="col-12 col-md-9">
+                    <h2>{{title}}</h2>
+                    <p><strong>Work ID:</strong> {{workId}}</p>
+                    <p><strong>Authors:</strong> {{author}}</p>
+                    <p><strong>First Published:</strong> {{firstPublishDate}}</p>
+                    <p><strong>Description:</strong> {{description}}</p>
+                    <h3>Subjects</h3>
+                    <ul class="list-group mb-3">
+                        {{#subjects}}
+                        <li class="list-group-item">{{name}}</li>
+                        {{/subjects}}
+                        {{^subjects}}
+                        <li class="list-group-item">No subjects available.</li>
+                        {{/subjects}}
+                    </ul>
+                    <p>
+                        <a class="btn btn-primary" href="{{bookUrl}}" target="_blank" rel="noopener noreferrer">View on Open Library</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</script>
+<!-- Collection Template -->
+<script id="collectionTemplate" type="x-tmpl-mustache">
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered table-hover align-middle">
+            <thead>
+                <tr>
+                    <th scope="col">Cover</th>
+                    <th scope="col">Title</th>
+                    <th scope="col">Author</th>
+                    <th scope="col">Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#books}}
+                <tr>
+                    <td>
+                        {{#cover}}
+                        <img src="{{cover}}" class="collection-cover" alt="Cover of {{title}}">
+                        {{/cover}}
+                        {{^cover}}
+                        <p>No cover</p>
+                        {{/cover}}
+                    </td>
+                    <td>{{title}}</td>
+                    <td>{{author}}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm detailsButton" data-key="{{key}}">View Details</button>
+                    </td>
+                </tr>
+                {{/books}}
+            </tbody>
+        </table>
+    </div>
+</script>
+</body>
+</html>
