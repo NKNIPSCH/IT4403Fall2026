@@ -14,16 +14,17 @@ $(document).ready(function() {
         }
     });
     $("#gridViewButton").click(function() {
-        $("#results").removeClass("book-list row-cols-1").addClass("book-grid row-cols-1 row-cols-sm-2 row-cols-lg-4");
-        $("#gridViewButton").addClass("active");
-        $("#listViewButton").removeClass("active");
+        $("#results").removeClass("book-list").addClass("book-grid row-cols-sm-2 row-cols-lg-4");
+        $("#gridViewButton").addClass("active").attr("aria-pressed", "true");
+        $("#listViewButton").removeClass("active").attr("aria-pressed", "false");
     });
     $("#listViewButton").click(function() {
-        $("#results").removeClass("book-grid row-cols-sm-2 row-cols-lg-4").addClass("book-list row-cols-1");
-        $("#listViewButton").addClass("active");
-        $("#gridViewButton").removeClass("active");
+        $("#results").removeClass("book-grid row-cols-sm-2 row-cols-lg-4").addClass("book-list");
+        $("#listViewButton").addClass("active").attr("aria-pressed", "true");
+        $("#gridViewButton").removeClass("active").attr("aria-pressed", "false");
     });
-    $("#gridViewButton").addClass("active");
+    $("#gridViewButton").addClass("active").attr("aria-pressed", "true");
+    $("#listViewButton").attr("aria-pressed", "false");
     $("#results, #bookshelf").on("click", ".detailsButton", function() {
         var bookKey = $(this).attr("data-key");
         getBookDetails(bookKey);
@@ -45,14 +46,28 @@ $(document).ready(function() {
         $("#searchNav").removeClass("active");
         document.getElementById("collectionSection").scrollIntoView();
     });
+    $(".navbar .nav-link").click(function() {
+        if ($("#mainNav").hasClass("show")) {
+            $(".navbar-toggler").click();
+        }
+    });
     $("#collectionSection").hide();
     getCollection();
 });
+// Display loading indicator
+function showLoading(element, message) {
+    $(element).html("<div class='text-center w-100 p-3'>" +
+        "<div class='spinner-border' aria-hidden='true'></div>" +
+        "<p>" + message + "</p></div>");
+}
 // Search for books
 function searchBooks() {
     var newSearch = $("#searchInput").val().trim();
     if (newSearch == "") {
-        $("#searchMessage").html("Please enter a search term.");
+        $("#searchMessage").html("<div class='alert alert-warning'>Please enter a search term.</div>");
+        return;
+    }
+    if ($("#searchButton").prop("disabled")) {
         return;
     }
     if (detailsRequest != null) {
@@ -61,9 +76,8 @@ function searchBooks() {
     searchTerm = newSearch;
     currentPage = 1;
     searchResults = [];
-    $("#searchMessage").html("");
-    $("#results").html("<p>Loading books...</p>");
-    $("#pageSelection").html("");
+    $("#searchMessage, #resultCount, #pageSelection").html("");
+    showLoading("#results", "Loading books...");
     $("#bookDetails").html("<p>Select a book to view its details.</p>");
     $("#searchButton").prop("disabled", true);
     $("#searchInput").prop("disabled", true);
@@ -78,8 +92,9 @@ function searchBooks() {
         dataType: "json",
         success: function(data) {
             searchResults = data.docs || [];
+            $("#resultCount").text(searchResults.length + " books retrieved");
             if (searchResults.length == 0) {
-                $("#results").html("<p>No books found. Please try another search.</p>");
+                $("#results").html("<div class='alert alert-info w-100'>No books found. Please try another search.</div>");
                 return;
             }
             for (var i = 0; i < searchResults.length; i++) {
@@ -89,7 +104,7 @@ function searchBooks() {
             displayBooks();
         },
         error: function() {
-            $("#results").html("<p>Unable to retrieve books. Please try again.</p>");
+            $("#results").html("<div class='alert alert-danger w-100'>Unable to retrieve books. Please try again.</div>");
         },
         complete: function() {
             $("#searchButton").prop("disabled", false);
@@ -119,25 +134,30 @@ function displayBooks() {
 function displayPagination() {
     var totalPages = Math.ceil(searchResults.length / resultsPerPage);
     var pageHTML = "<p>Page " + currentPage + " of " + totalPages + "</p>";
+    pageHTML += "<ul class='pagination justify-content-center flex-wrap'>";
     if (currentPage > 1) {
-        pageHTML += "<button class='btn btn-primary btn-sm' onclick='changePage(" + (currentPage - 1) + ")'>Previous</button>";
+        pageHTML += "<li class='page-item'><button class='page-link' onclick='changePage(" + (currentPage - 1) + ")'>Previous</button></li>";
     }
     for (var i = 1; i <= totalPages; i++) {
-        pageHTML += "<button class='btn btn-primary btn-sm' onclick='changePage(" + i + ")'";
         if (i == currentPage) {
-            pageHTML += " disabled";
+            pageHTML += "<li class='page-item active'><button class='page-link' aria-current='page'>" + i + "</button></li>";
+        } else {
+            pageHTML += "<li class='page-item'><button class='page-link' onclick='changePage(" + i + ")'>" + i + "</button></li>";
         }
-        pageHTML += ">" + i + "</button>";
     }
     if (currentPage < totalPages) {
-        pageHTML += "<button class='btn btn-primary btn-sm' onclick='changePage(" + (currentPage + 1) + ")'>Next</button>";
+        pageHTML += "<li class='page-item'><button class='page-link' onclick='changePage(" + (currentPage + 1) + ")'>Next</button></li>";
     }
+    pageHTML += "</ul>";
     $("#pageSelection").html(pageHTML);
 }
 // Change results page
 function changePage(page) {
-    currentPage = page;
-    displayBooks();
+    var totalPages = Math.ceil(searchResults.length / resultsPerPage);
+    if (page >= 1 && page <= totalPages) {
+        currentPage = page;
+        displayBooks();
+    }
 }
 // Get book details
 function getBookDetails(workId) {
@@ -145,7 +165,7 @@ function getBookDetails(workId) {
         detailsRequest.abort();
     }
     var bookId = workId.replace("/works/", "");
-    $("#bookDetails").html("<p>Loading book details...</p>");
+    showLoading("#bookDetails", "Loading book details...");
     detailsRequest = $.ajax({
         url: "https://openlibrary.org/works/" + bookId + ".json",
         type: "GET",
@@ -180,14 +200,14 @@ function getBookDetails(workId) {
         },
         error: function(xhr, status) {
             if (status != "abort") {
-                $("#bookDetails").html("<p>Unable to retrieve book details. Please try again.</p>");
+                $("#bookDetails").html("<div class='alert alert-danger'>Unable to retrieve book details. Please try again.</div>");
             }
         }
     });
 }
 // Get History book collection
 function getCollection() {
-    $("#bookshelf").html("<p>Loading book collection...</p>");
+    showLoading("#bookshelf", "Loading book collection...");
     $.ajax({
         url: "https://openlibrary.org/subjects/history.json",
         type: "GET",
@@ -197,7 +217,7 @@ function getCollection() {
         dataType: "json",
         success: function(data) {
             if (!data.works || data.works.length == 0) {
-                $("#bookshelf").html("<p>No books available in this collection.</p>");
+                $("#bookshelf").html("<div class='alert alert-info'>No books available in this collection.</div>");
                 return;
             }
             var books = [];
@@ -221,7 +241,7 @@ function getCollection() {
             $("#bookshelf").html(Mustache.render(template, {books: books}));
         },
         error: function() {
-            $("#bookshelf").html("<p>Unable to retrieve the book collection. Please try again later.</p>");
+            $("#bookshelf").html("<div class='alert alert-danger'>Unable to retrieve the book collection. Please try again later.</div>");
         }
     });
 }

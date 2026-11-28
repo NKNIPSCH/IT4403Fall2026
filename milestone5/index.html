@@ -15,7 +15,7 @@
 <header>
     <h1>Open Library Book Search</h1>
     <p>IT 4403 - Individual Project Bonus Milestone</p>
-    <nav class="navbar navbar-expand-md navbar-dark">
+    <nav class="navbar navbar-expand-md navbar-dark" aria-label="Main Navigation">
         <div class="container-fluid">
             <a class="navbar-brand" href="#">Open Library</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,9 +37,9 @@
         </div>
     </nav>
 </header>
-<div class="container my-4">
+<main class="container my-4">
     <!-- Section Navigation -->
-    <ul class="nav nav-pills mb-3">
+    <ul class="nav nav-pills mb-3" aria-label="Section Navigation">
         <li class="nav-item">
             <a class="nav-link active" href="#searchSection" id="searchNav">Search Books</a>
         </li>
@@ -47,48 +47,58 @@
             <a class="nav-link" href="#collectionSection" id="collectionNav">Book Collection</a>
         </li>
     </ul>
+    <!-- Book Search -->
     <section class="section card p-3 p-md-4 mb-4" id="searchSection">
         <h2>Search for Books</h2>
         <p>Enter a book title, author, or keyword to search the Open Library database.</p>
+        <label for="searchInput" class="form-label">Search Term:</label>
         <div class="row g-2">
             <div class="col-12 col-md-9">
-                <input type="text" class="form-control" id="searchInput" placeholder="Enter search term" aria-label="Search for books">
+                <input type="text" class="form-control" id="searchInput" placeholder="Enter search term">
             </div>
             <div class="col-12 col-md-3">
                 <button class="btn btn-primary w-100" id="searchButton">Search</button>
             </div>
         </div>
-        <p id="searchMessage" class="message mt-2" aria-live="polite"></p>
+        <div id="searchMessage" class="mt-2" aria-live="polite"></div>
     </section>
+    <!-- Search Results -->
     <section class="section card p-3 p-md-4 mb-4" id="resultsSection">
         <h2>Search Results</h2>
+        <p id="resultCount" aria-live="polite"></p>
         <div class="view-controls mb-3">
-            <div class="btn-group">
+            <div class="btn-group" role="group" aria-label="Search Result View">
                 <button class="btn btn-primary" id="gridViewButton">Grid View</button>
                 <button class="btn btn-primary" id="listViewButton">List View</button>
             </div>
         </div>
-        <div id="results" class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 book-grid">
-            <p>Enter a search term above to find books.</p>
+        <div id="results" class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 book-grid" aria-live="polite">
+            <p class="w-100">Enter a search term above to find books.</p>
         </div>
-        <div id="pageSelection" class="mt-3 text-center"></div>
+        <nav id="pageSelection" class="mt-3 text-center" aria-label="Search Result Pages"></nav>
     </section>
+    <!-- Book Details -->
     <section class="section card p-3 p-md-4 mb-4" id="detailsSection">
         <h2>Book Information</h2>
-        <div id="bookDetails">
+        <div id="bookDetails" aria-live="polite">
             <p>Select a book from the search results or collection to view its details.</p>
         </div>
     </section>
+    <!-- Book Collection -->
     <section class="section card p-3 p-md-4 mb-4" id="collectionSection">
         <h2>History Book Collection</h2>
         <p>This collection displays books from the History subject on Open Library.</p>
-        <div id="bookshelf">
-            <p>Loading book collection...</p>
+        <div id="bookshelf" aria-live="polite">
+            <div class="text-center">
+                <div class="spinner-border" aria-hidden="true"></div>
+                <p>Loading book collection...</p>
+            </div>
         </div>
     </section>
-</div>
+</main>
 <footer class="text-center p-3">
-    <p class="mb-0">IT 4403 - Advanced Web and Mobile Applications</p>
+    <p class="mb-1">IT 4403 - Advanced Web and Mobile Applications</p>
+    <p class="mb-0">Book data provided by Open Library.</p>
 </footer>
 <!-- Search Results Template -->
 <script id="bookTemplate" type="x-tmpl-mustache">
@@ -97,15 +107,15 @@
         <div class="book card h-100">
             <div class="card-body book-content">
                 {{#cover}}
-                <img src="{{cover}}" class="img-fluid book-cover mb-3" alt="Cover of {{title}}">
+                <img src="{{cover}}" class="img-fluid book-cover mb-3" alt="Cover of {{title}}" loading="lazy">
                 {{/cover}}
                 {{^cover}}
                 <p>No cover available</p>
                 {{/cover}}
-                <div class="book-info">
+                <div class="book-info d-flex flex-column">
                     <h3 class="card-title">{{title}}</h3>
                     <p class="card-text">{{author}}</p>
-                    <button class="btn btn-primary btn-sm detailsButton" data-key="{{key}}">View Details</button>
+                    <button class="btn btn-primary btn-sm detailsButton mt-auto" data-key="{{key}}">View Details</button>
                 </div>
             </div>
         </div>
@@ -132,14 +142,14 @@
                     <p><strong>First Published:</strong> {{firstPublishDate}}</p>
                     <p><strong>Description:</strong> {{description}}</p>
                     <h3>Subjects</h3>
-                    <ul class="list-group mb-3">
+                    <div class="mb-3">
                         {{#subjects}}
-                        <li class="list-group-item">{{name}}</li>
+                        <span class="badge text-bg-secondary me-1 mb-1 text-wrap">{{name}}</span>
                         {{/subjects}}
                         {{^subjects}}
-                        <li class="list-group-item">No subjects available.</li>
+                        <p>No subjects available.</p>
                         {{/subjects}}
-                    </ul>
+                    </div>
                     <p>
                         <a class="btn btn-primary" href="{{bookUrl}}" target="_blank" rel="noopener noreferrer">View on Open Library</a>
                     </p>
@@ -165,7 +175,7 @@
                 <tr>
                     <td>
                         {{#cover}}
-                        <img src="{{cover}}" class="collection-cover" alt="Cover of {{title}}">
+                        <img src="{{cover}}" class="collection-cover" alt="Cover of {{title}}" loading="lazy">
                         {{/cover}}
                         {{^cover}}
                         <p>No cover</p>
